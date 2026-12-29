@@ -10,6 +10,7 @@ import android.content.Intent
 import android.os.Build
 import android.os.Bundle
 import android.util.SizeF
+import android.util.TypedValue
 import android.view.View
 import android.widget.RemoteViews
 import com.xaytag.app.App
@@ -79,7 +80,7 @@ object Widgets {
             setOnClickPendingIntent(android.R.id.background, open)
         }
         val today = f.day(now.toLocalDate())
-        val wide = size.width >= 230 && size.height >= 128
+        val wide = size.width >= 230 && size.height >= 162
         val v = RemoteViews(app.packageName, if (wide) R.layout.widget_wide else R.layout.widget_small)
         v.setTextViewText(R.id.temp, degrees(h.temp, s.fahrenheit))
         v.setImageViewResource(R.id.icon, skyIcon(h.code, h.light)); v.setContentDescription(R.id.icon, skyText(h.code, h.light))
@@ -95,10 +96,20 @@ object Widgets {
                 val c = RemoteViews(app.packageName, R.layout.widget_hour)
                 c.setTextViewText(R.id.time, hourName(app, x.at.toLocalTime())); c.setImageViewResource(R.id.icon, skyIcon(x.code, x.light)); c.setTextViewText(R.id.temp, degrees(x.temp, s.fahrenheit))
                 c.setTextViewText(R.id.chance, x.chance?.takeIf { it >= 10 }?.let { "$it%" } ?: "")
-                if (size.height < 160) c.setViewVisibility(R.id.chance, View.GONE)
+                if (size.height < 185) c.setViewVisibility(R.id.chance, View.GONE)
+                // Viel Platz wird genutzt
+                if (size.height >= 210) {
+                    c.setTextViewTextSize(R.id.time, TypedValue.COMPLEX_UNIT_SP, 14f); c.setTextViewTextSize(R.id.temp, TypedValue.COMPLEX_UNIT_SP, 18f); c.setTextViewTextSize(R.id.chance, TypedValue.COMPLEX_UNIT_SP, 13f)
+                    if (Build.VERSION.SDK_INT >= 31) { c.setViewLayoutWidth(R.id.icon, 32f, TypedValue.COMPLEX_UNIT_DIP); c.setViewLayoutHeight(R.id.icon, 32f, TypedValue.COMPLEX_UNIT_DIP) }
+                }
                 v.addView(R.id.hours, c)
             }
-        } else v.setTextViewText(R.id.line, if (event != null || old) line else range)
+        } else {
+            val short = if (old) line else event?.let { brief(it, now) { t -> clock(app, t) } } ?: range
+            v.setTextViewText(R.id.line, if (size.width >= 230) "${place.title(store)}. $line" else short)
+            if (size.height < 78) v.setViewVisibility(R.id.line, View.GONE)
+            if (size.width < 140) v.setTextViewTextSize(R.id.temp, TypedValue.COMPLEX_UNIT_SP, 28f)
+        }
         v.setOnClickPendingIntent(android.R.id.background, open)
         return v
     }

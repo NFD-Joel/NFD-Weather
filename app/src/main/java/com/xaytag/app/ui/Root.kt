@@ -45,7 +45,7 @@ fun Root(model: WeatherModel) {
                     else Actions {
                         val ids = model.selected
                         Action(R.drawable.close, "${ids.size} selected", MaterialTheme.colorScheme.primary) { model.selected = emptySet() }
-                        Action(R.drawable.top, if (ids.size == 1) "Start place" else "To top") { model.toTop(ids) }
+                        Action(R.drawable.top, "To top") { model.toTop(ids) }
                         Action(R.drawable.trash, "Remove", MaterialTheme.colorScheme.error) { model.remove(ids) }
                     }
                 }

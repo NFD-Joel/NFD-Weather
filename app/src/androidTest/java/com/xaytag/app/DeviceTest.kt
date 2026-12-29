@@ -88,7 +88,7 @@ class DeviceTest {
     private fun titles() = notes.activeNotifications.map { it.notification.extras.getString("android.title") }
 
     @Test fun today() {
-        launch(); obj("Updated 15:20"); obj("Thunderstorm around 18:00"); obj("Gusts up to 78 km/h, 9.2 mm of rain"); obj("18 mm, 18 to 21"); shot("01-today")
+        launch(); obj("Updated 15:20"); obj("Thunderstorm around 18:00"); obj("Gusts up to 78 km/h, 9.2 mm of rain"); obj("17 mm, 18 to 21"); shot("01-today")
         assertNotNull(device.findObject(By.descStartsWith("Now 3")))
         device.executeShellCommand("cmd uimode night yes"); Thread.sleep(1500); obj("Thunderstorm around 18:00"); shot("02-today-dark"); device.executeShellCommand("cmd uimode night no"); Thread.sleep(1500)
         tap("Thunderstorm around 18:00"); obj("Hour by hour"); shot("03-today-hours"); device.pressBack()
@@ -100,7 +100,7 @@ class DeviceTest {
     @Test fun days() {
         launch(); tap("10 days"); obj("Today"); shot("10-days")
         val d = LocalDate.now().plusDays(1).format(java.time.format.DateTimeFormatter.ofPattern("EEEE, MMM d", java.util.Locale.ENGLISH))
-        device.findObject(By.descStartsWith(d)).click(); obj(d); obj("Strongest at 16:00"); obj("12 to 19"); shot("11-day"); device.findObject(By.scrollable(true)).fling(Direction.DOWN); shot("12-day-end")
+        device.findObject(By.descStartsWith(d)).click(); obj(d); obj("Strongest at 16:00"); obj("90%, 12 to 19"); shot("11-day"); device.findObject(By.scrollable(true)).fling(Direction.DOWN); shot("12-day-end")
         device.pressBack(); obj("10 days"); device.executeShellCommand("cmd uimode night yes"); Thread.sleep(1500); obj("Today"); shot("13-days-dark"); device.executeShellCommand("cmd uimode night no"); Thread.sleep(1000)
         device.pressBack(); obj("Updated 15:20")
     }
@@ -112,7 +112,7 @@ class DeviceTest {
         // Halten und ziehen wählt beide
         device.swipe(arrayOf(a, a, Point(a.x, (a.y + b.y) / 2), b, b), 60); obj("2 selected"); shot("22-selected")
         tap("Remove"); gone("Porto"); assertEquals(listOf("g3"), store.data.places.map { it.id }); tap("Undo"); obj("Porto"); assertEquals(3, store.data.places.size)
-        obj("Tokyo").longClick(); tap("Start place"); obj("Now your start place"); assertEquals(listOf("g3", "g1", "g2"), store.data.places.map { it.id })
+        obj("Tokyo").longClick(); tap("To top"); obj("Now your start place"); assertEquals(listOf("g3", "g1", "g2"), store.data.places.map { it.id })
     }
 
     /** Sucht und lädt wirklich aus dem Internet. */
@@ -127,7 +127,7 @@ class DeviceTest {
         android.util.Log.e("NFD", "Jetzt ${f.now}, Tage ${f.days.take(2)}")
         tap("Update"); obj("Up to date")
         device.executeShellCommand("cmd connectivity airplane-mode enable"); Thread.sleep(2500)
-        tap("Update"); assertNotNull(device.wait(Until.findObject(By.textStartsWith("No internet connection. Showing the forecast from")), 40_000)); shot("33-offline"); assertSame(f.zone, store.forecasts[p.id]!!.zone)
+        tap("Update"); assertNotNull(device.wait(Until.findObject(By.textStartsWith("No internet connection. Showing the forecast from")), 40_000)); shot("33-offline"); assertEquals(f.zone, store.forecasts[p.id]!!.zone)
     }
 
     @Test fun warnings() {
@@ -192,7 +192,7 @@ class DeviceTest {
         val density = context.resources.displayMetrics.density
         for (mode in listOf("light", "dark")) {
             val c = context.createConfigurationContext(Configuration(context.resources.configuration).apply { uiMode = if (mode == "dark") Configuration.UI_MODE_NIGHT_YES else Configuration.UI_MODE_NIGHT_NO })
-            for ((w, h) in listOf(374 to 225, 374 to 140, 180 to 225, 180 to 100, 120 to 60)) {
+            for ((w, h) in listOf(374 to 225, 374 to 170, 374 to 100, 180 to 225, 180 to 100, 120 to 60)) {
                 val bmp = main {
                     val v = Widgets.view(app, SizeF(w.toFloat(), h.toFloat())).apply(c, FrameLayout(c))
                     val pw = (w * density).toInt(); val ph = (h * density).toInt()

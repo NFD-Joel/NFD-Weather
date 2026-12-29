@@ -44,6 +44,10 @@ fun text(e: Event, now: LocalDateTime, wind: String, time: (LocalTime) -> String
     else -> listOfNotNull("Gusts up to ${speed(e.gust, wind)}", "${mm(e.rain)} of rain".takeIf { e.rain >= 1 }, "hail possible".takeIf { e.hail }).joinToString()
 }
 
+/** Für kleine Widgets. */
+fun brief(e: Event, now: LocalDateTime, time: (LocalTime) -> String): String =
+    when (e.kind) { Kind.STORM -> "Storm"; Kind.GUSTS -> "Gusts"; Kind.RAIN -> "Rain" } + if (e.from <= now) " until ${time(e.to.toLocalTime())}" else " at ${time(e.from.toLocalTime())}"
+
 /** Wovor schon gewarnt wurde, damit dasselbe Gewitter nicht zweimal kommt. */
 data class Told(val stormFrom: LocalDateTime? = null, val stormTo: LocalDateTime? = null, val gust: Double = 0.0, val rainTo: LocalDateTime? = null)
 class Plan(val now: List<Event>, val told: Told, /** Dann noch einmal nachsehen. */ val again: LocalDateTime?)
