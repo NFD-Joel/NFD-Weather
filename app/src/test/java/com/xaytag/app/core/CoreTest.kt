@@ -97,6 +97,31 @@ class CoreTest {
         assertEquals(listOf("low", "moderate", "very high", "extreme"), listOf(2.4, 2.6, 9.0, 11.2).map(::uvText)); assertEquals(listOf("0 mm", "0.4 mm", "12 mm"), listOf(0.0, 0.4, 12.4).map(::mm))
     }
 
+    @Test fun atlas() {
+        val f = listOf("src/main/assets/map.bin", "app/src/main/assets/map.bin").map { java.io.File(it) }.first { it.exists() }
+        val a = readAtlas(f.readBytes()); assertTrue(a.towns.size > 7000 && a.coast.size > 1000 && a.borders.size > 500 && a.rivers.size > 500)
+        val l = a.towns.first { it.name == "Lisbon" }; assertEquals(mapX(-9.14), l.x.toDouble(), 0.0002); assertEquals(mapY(38.72), l.y.toDouble(), 0.0002); assertTrue(a.towns.zipWithNext().all { (x, y) -> x.rank <= y.rank })
+        assertTrue((a.coast + a.borders + a.regions + a.rivers).all { it.left >= -0.001 && it.right <= 1.001 && it.top >= 0 && it.bottom <= 1 && it.points.size >= 4 })
+    }
+
+    @Test fun map() {
+        assertEquals(0.5, mapX(0.0), 1e-9); assertEquals(0.5, mapY(0.0), 1e-9); assertEquals(0.0, mapY(85.0511), 0.002)
+        val p = Place("g1", "Lisbon", "", 38.72, -9.13); val k = lookAt(p, 2.5f)
+        assertEquals(500f, k.screenX(mapX(p.lon), 1000f), 0.01f)
+        val t = k.tiles(1000f, 1700f); assertEquals(6, t.first().z); assertEquals(TileAt(6, 30, 24), t.first()); assertTrue("${t.size}", t.size in 1..9)
+        // Der Punkt unter den Fingern bleibt, wo er ist
+        val m = k.move(0f, 0f, 2f, 200f, 300f, 1000f, 1700f, 1.0, 1e9); val gx = k.x + (200 - 500) / k.world; assertEquals(200f, m.screenX(gx, 1000f), 0.1f); assertEquals(k.world * 2, m.world, 1e-6)
+        assertEquals(k.screenX(0.5, 1000f) + 30, k.move(30f, 0f, 1f, 0f, 0f, 1000f, 1700f, 1.0, 1e9).screenX(0.5, 1000f), 0.1f)
+        assertTrue(Look(0.0, 0.02, 4000.0).tiles(1000f, 1700f).all { it.x >= 0 && it.y >= 0 && it.z == 2 })
+    }
+
+    @Test fun frames() {
+        val f = readFrames(Json.read("""{"version":"2.0","host":"https://tilecache.rainviewer.com","radar":{"past":[{"time":1200,"path":"/v2/radar/b1"},{"time":600,"path":"/v2/radar/a0"},{"time":5,"path":"/../x"},{"path":"/v2/radar/c"}],"nowcast":[]}}"""))
+        assertEquals(listOf(600_000L, 1_200_000L), f.list.map { it.time }); assertEquals("https://tilecache.rainviewer.com/v2/radar/a0/512/6/22/36/2/1_1.png", radarUrl(f.host, f.list[0], TileAt(6, 22, 36)))
+        listOf("https://evil.example/rainviewer.com", "http://tilecache.rainviewer.com", "https://xrainviewer.com").forEach { h -> assertTrue(h, runCatching { readFrames(Json.read("""{"host":"$h","radar":{"past":[{"time":1,"path":"/v2/radar/a"}]}}""")) }.isFailure) }
+        assertTrue(runCatching { readFrames(Json.read("""{"host":"https://tilecache.rainviewer.com","radar":{"past":[]}}""")) }.isFailure)
+    }
+
     @Test fun placesAndBackup() {
         val a = Place("g1", "Lisbon", "Portugal", 38.72, -9.13); val b = Place("g2", "Porto", "Portugal", 41.15, -8.61); val h = Place(HERE, "My location", "", 38.79, -9.20)
         assertEquals(274.0, distance(a, b), 4.0); assertEquals("Near Lisbon", whereabouts(h, listOf(a, b, h))); assertEquals("38.8° N, 9.2° W", whereabouts(h, listOf(b, h)))

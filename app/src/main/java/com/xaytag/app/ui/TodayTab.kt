@@ -151,7 +151,7 @@ private fun Hours(hours: List<Hour>, s: Settings, c: Context) = Card {
                 Text(name, color = quietText(), style = MaterialTheme.typography.labelMedium, maxLines = 1)
                 Icon(painterResource(skyIcon(h.code, h.light)), null, Modifier.padding(vertical = 7.dp).size(27.dp), tint = quietText())
                 Text(degrees(h.temp, s.fahrenheit), style = MaterialTheme.typography.titleMedium)
-                Text(h.chance?.takeIf { it >= 10 }?.let { "$it%" }.orEmpty(), Modifier.padding(top = 3.dp), color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.SemiBold)
+                if (hours.any { (it.chance ?: 0) >= 10 }) Text(h.chance?.takeIf { it >= 10 }?.let { "$it%" }.orEmpty(), Modifier.padding(top = 3.dp), color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.SemiBold)
             }
         }
     }

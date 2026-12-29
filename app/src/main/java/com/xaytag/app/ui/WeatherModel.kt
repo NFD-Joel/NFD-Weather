@@ -19,7 +19,7 @@ import kotlinx.coroutines.launch
 
 class Message(val text: String, val action: String = "Undo", val undo: (() -> Unit)? = null)
 
-enum class Tab(val id: String, val label: String, val icon: Int) { TODAY("today", "Today", R.drawable.clear), DAYS("days", "10 days", R.drawable.days), PLACES("places", "Places", R.drawable.pin) }
+enum class Tab(val id: String, val label: String, val icon: Int) { TODAY("today", "Today", R.drawable.clear), DAYS("days", "10 days", R.drawable.days), RADAR("radar", "Radar", R.drawable.radar), PLACES("places", "Places", R.drawable.pin) }
 
 sealed interface Screen {
     data class OneDay(val date: LocalDate) : Screen

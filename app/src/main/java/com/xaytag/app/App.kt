@@ -4,11 +4,13 @@ import android.app.Activity
 import android.app.Application
 import android.os.Bundle
 import com.xaytag.app.data.Background
+import com.xaytag.app.data.Radar
 import com.xaytag.app.data.Store
 import com.xaytag.app.data.Widgets
 
 class App : Application(), Application.ActivityLifecycleCallbacks {
     lateinit var store: Store private set
+    val radar by lazy { Radar(this) { store.clock() } }
     private var visible = 0
 
     override fun onCreate() {

@@ -12,9 +12,6 @@ import androidx.core.content.edit
 import com.xaytag.app.core.*
 import java.io.File
 import java.io.IOException
-import java.net.HttpURLConnection
-import java.net.SocketTimeoutException
-import java.net.URL
 import java.time.Instant
 import java.time.LocalDate
 import java.time.LocalDateTime
@@ -136,25 +133,8 @@ class Store(private val context: Context) {
 
     suspend fun search(text: String): Result<List<Place>> = runCatching { withContext(Dispatchers.IO) { readPlaces(Json.read(download(searchUrl(text)))) } }.onFailure { if (it is kotlinx.coroutines.CancellationException) throw it }
 
-    private class Refused(val code: Int) : IOException("HTTP $code")
-    fun why(e: Throwable): String = when {
-        e is Refused && e.code == 429 -> "The weather service is busy. Try again later."
-        e is Refused -> "The weather service has a problem (${e.code}). Try again later."
-        e is SocketTimeoutException -> "The weather service did not answer"
-        e is IOException -> "No internet connection"
-        else -> "The weather service sent something unreadable"
-    }
-
-    private fun download(address: String): String {
-        val c = URL(address).openConnection() as HttpURLConnection
-        try {
-            c.connectTimeout = 10_000; c.readTimeout = 15_000
-            // Nichts über Handy oder App verraten
-            c.setRequestProperty("User-Agent", "NFD"); c.setRequestProperty("Accept-Language", "en")
-            if (c.responseCode != 200) throw Refused(c.responseCode)
-            return c.inputStream.use { String(it.readNBytes(2_000_000), Charsets.UTF_8) }
-        } finally { c.disconnect() }
-    }
+    fun why(e: Throwable) = Net.why(e, "weather")
+    private fun download(address: String) = String(Net.load(address, 2_000_000), Charsets.UTF_8)
 
     // Warnungen
 
