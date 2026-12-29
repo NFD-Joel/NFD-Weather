@@ -130,7 +130,7 @@ class DeviceTest {
         val s = obj("Time").visibleBounds; device.click(s.left + s.width() / 2, s.centerY()); obj("14:20"); obj("Lisbon, 14:20"); shot("82-past")
         // Schieben, zoomen und zurück
         val m = obj("Rain map"); m.pinchClose(0.6f); Thread.sleep(1500); shot("83-far"); m.pinchOpen(0.7f); m.swipe(Direction.LEFT, 0.5f); Thread.sleep(1000); shot("84-moved"); tap("Back to Lisbon")
-        device.click(s.right - 4, s.centerY()); obj("Now"); device.executeShellCommand("cmd uimode night yes"); Thread.sleep(2500); obj("Now"); shot("85-dark"); device.executeShellCommand("cmd uimode night no"); Thread.sleep(1500)
+        device.swipe(s.centerX(), s.centerY(), s.right - 12, s.centerY(), 30); obj("Now"); device.executeShellCommand("cmd uimode night yes"); Thread.sleep(2500); obj("Now"); shot("85-dark"); device.executeShellCommand("cmd uimode night no"); Thread.sleep(1500)
         // Wo kein Radar steht, sagt sie es
         tap("Places", "Tokyo", "Radar"); obj("No radar here"); shot("86-gap")
         device.setOrientationLeft(); Thread.sleep(1500); obj("Radar"); shot("87-landscape"); device.setOrientationNatural()
@@ -164,7 +164,7 @@ class DeviceTest {
         store.clock = System::currentTimeMillis
         main { store.change { Data(Settings(wind = "km/h")) } }
         launch("Search for a place"); shot("30-welcome"); tap("Search for a place"); field().text = "Reykjav"; obj("Reykjavik"); shot("31-search")
-        field().text = "xqzwv"; obj("Nothing found. Try a larger place nearby."); field().text = "Reykjavik"; device.wait(Until.findObject(By.text("Reykjavik").clazz("android.widget.TextView")), 10_000).click()
+        field().text = "xqzwv"; obj("Nothing found. Try a larger place nearby."); field().text = "Reykjavik"; Thread.sleep(2500); device.wait(Until.findObject(By.text("Reykjavik").clazz("android.widget.TextView")), 10_000).click()
         obj("10 days"); device.wait(Until.hasObject(By.descStartsWith("Now ")), 20_000); shot("32-real")
         val p = store.data.places.single(); val f = store.forecasts[p.id]!!
         assertEquals("Atlantic/Reykjavik", f.zone.id); assertEquals(10, f.days.size); assertTrue("${f.hours.size}", f.hours.size >= 230); assertNotNull(f.now); assertTrue(f.now!!.temp in -40.0..30.0); assertTrue(f.hours.count { it.chance != null } > 150)
