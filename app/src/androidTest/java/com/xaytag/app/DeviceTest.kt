@@ -112,7 +112,9 @@ class DeviceTest {
             if (u == RADAR) """{"host":"https://tilecache.rainviewer.com","radar":{"past":[${(0..12).joinToString(",") { """{"time":${end - (12 - it) * 600},"path":"/v2/radar/t${end % 100000}x$it"}""" }}]}}""".toByteArray()
             else {
                 val p = u.substringAfter("/v2/").split("/"); val cover = p[0] == "coverage"; val z = p[3].toInt(); val n = 1 shl z; val b = Bitmap.createBitmap(512, 512, Bitmap.Config.ARGB_8888); val c = Canvas(b); val paint = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG)
-                fun x(lon: Double) = ((mapX(lon) * n - p[4].toInt()) * 512).toFloat(); fun y(lat: Double) = ((mapY(lat) * n - p[5].toInt()) * 512).toFloat(); val s = n * 512f / 360
+                fun x(lon: Double) = ((mapX(lon) * n - p[4].toInt()) * 512).toFloat()
+                fun y(lat: Double) = ((mapY(lat) * n - p[5].toInt()) * 512).toFloat()
+                val s = n * 512f / 360
                 if (cover) { paint.color = Color.BLACK; c.drawRect(x(120.0), y(60.0), x(160.0), y(10.0), paint) }
                 else { val i = p[1].substringAfter('x').toInt(); for ((r, col) in listOf(1.6f to 0xFF8FD0EA, 1.2f to 0xFF1B8FC4, 0.7f to 0xFF005F8F, 0.25f to 0xFFFFD21F)) { paint.color = col.toInt(); c.drawOval(x(-11.5 + i * 0.2) - r * s, y(38.9) - r * s * 0.6f, x(-11.5 + i * 0.2) + r * s, y(38.9) + r * s * 0.6f, paint) } }
                 java.io.ByteArrayOutputStream().also { b.compress(Bitmap.CompressFormat.PNG, 100, it) }.toByteArray()

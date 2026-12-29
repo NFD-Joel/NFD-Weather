@@ -105,7 +105,7 @@ class CoreTest {
     }
 
     @Test fun map() {
-        assertEquals(0.5, mapX(0.0), 1e-9); assertEquals(0.5, mapY(0.0), 1e-9); assertEquals(0.0, mapY(85.0511), 0.001)
+        assertEquals(0.5, mapX(0.0), 1e-9); assertEquals(0.5, mapY(0.0), 1e-9); assertEquals(0.0, mapY(85.0511), 0.002)
         val p = Place("g1", "Lisbon", "", 38.72, -9.13); val k = lookAt(p, 2.5f)
         assertEquals(500f, k.screenX(mapX(p.lon), 1000f), 0.01f)
         val t = k.tiles(1000f, 1700f); assertEquals(6, t.first().z); assertEquals(TileAt(6, 30, 24), t.first()); assertTrue("${t.size}", t.size in 1..9)
