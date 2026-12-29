@@ -39,7 +39,7 @@ fun Root(model: WeatherModel) {
                 Screen.Add -> AddScreen(model)
                 Screen.Settings -> SettingsScreen(model)
                 null -> Column(Modifier.fillMaxSize()) {
-                    Box(Modifier.weight(1f)) { when (model.tab) { Tab.TODAY -> TodayTab(model); Tab.DAYS -> DaysTab(model); Tab.PLACES -> PlacesTab(model) } }
+                    Box(Modifier.weight(1f)) { when (model.tab) { Tab.TODAY -> TodayTab(model); Tab.DAYS -> DaysTab(model); Tab.RADAR -> RadarTab(model); Tab.PLACES -> PlacesTab(model) } }
                     // Beide Leisten sind gleich hoch, damit beim Auswählen nichts verrutscht.
                     if (model.selected.isEmpty()) Actions { Tab.entries.forEach { t -> Action(t.icon, t.label, if (t == model.tab) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant, t == model.tab) { model.show(t) } } }
                     else Actions {

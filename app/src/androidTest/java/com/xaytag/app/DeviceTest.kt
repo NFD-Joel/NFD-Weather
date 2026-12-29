@@ -105,6 +105,48 @@ class DeviceTest {
         device.pressBack(); obj("Updated 15:20")
     }
 
+    /** Erfundenes Radar: ein Regengebiet, das nach Osten zieht, und eine Lücke um Tokio. */
+    private fun fakeRadar() {
+        val end = store.clock() / 600_000 * 600; val g = 5
+        app.radar.fetch = { u ->
+            if (u == RADAR) """{"host":"https://tilecache.rainviewer.com","radar":{"past":[${(0..12).joinToString(",") { """{"time":${end - (12 - it) * 600},"path":"/v2/radar/t${end % 100000}x$it"}""" }}]}}""".toByteArray()
+            else {
+                val p = u.substringAfter("/v2/").split("/"); val cover = p[0] == "coverage"; val z = p[3].toInt(); val n = 1 shl z; val b = Bitmap.createBitmap(512, 512, Bitmap.Config.ARGB_8888); val c = Canvas(b); val paint = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG)
+                fun x(lon: Double) = ((mapX(lon) * n - p[4].toInt()) * 512).toFloat(); fun y(lat: Double) = ((mapY(lat) * n - p[5].toInt()) * 512).toFloat(); val s = n * 512f / 360
+                if (cover) { paint.color = Color.BLACK; c.drawRect(x(120.0), y(60.0), x(160.0), y(10.0), paint) }
+                else { val i = p[1].substringAfter('x').toInt(); for ((r, col) in listOf(1.6f to 0xFF8FD0EA, 1.2f to 0xFF1B8FC4, 0.7f to 0xFF005F8F, 0.25f to 0xFFFFD21F)) { paint.color = col.toInt(); c.drawOval(x(-11.5 + i * 0.2) - r * s, y(38.9) - r * s * 0.6f, x(-11.5 + i * 0.2) + r * s, y(38.9) + r * s * 0.6f, paint) } }
+                java.io.ByteArrayOutputStream().also { b.compress(Bitmap.CompressFormat.PNG, 100, it) }.toByteArray()
+            }
+        }
+        main { app.radar.refresh(true) }
+    }
+
+    @Test fun radar() {
+        fakeRadar(); val list = app.radar.frames!!.list; assertEquals(13, list.size)
+        launch(); tap("Radar"); obj("Now"); obj("Lisbon, 15:20"); Thread.sleep(2500); shot("80-radar"); assertEquals(true, main { app.radar.covers(lisbon) })
+        tap("Play"); obj("Pause"); repeat(100) { if (find("Now") != null) Thread.sleep(100) }; shot("81-playing"); tap("Pause"); obj("Play")
+        val s = obj("Time").visibleBounds; device.click(s.left + s.width() / 2, s.centerY()); obj("14:20"); obj("Lisbon, 14:20"); shot("82-past")
+        // Schieben, zoomen und zurück
+        val m = obj("Rain map"); m.pinchClose(0.6f); Thread.sleep(1500); shot("83-far"); m.pinchOpen(0.7f); m.swipe(Direction.LEFT, 0.5f); Thread.sleep(1000); shot("84-moved"); tap("Back to Lisbon")
+        device.click(s.right - 4, s.centerY()); obj("Now"); device.executeShellCommand("cmd uimode night yes"); Thread.sleep(2500); obj("Now"); shot("85-dark"); device.executeShellCommand("cmd uimode night no"); Thread.sleep(1500)
+        // Wo kein Radar steht, sagt sie es
+        tap("Places", "Tokyo", "Radar"); obj("No radar here"); shot("86-gap")
+        device.setOrientationLeft(); Thread.sleep(1500); obj("Radar"); shot("87-landscape"); device.setOrientationNatural()
+    }
+
+    /** Lädt wirklich vom Radardienst. */
+    @Test fun realRadar() {
+        store.clock = System::currentTimeMillis; app.radar.fetch = { Net.load(it, 3_000_000) }
+        main { app.radar.refresh(true) }; assertNull(app.radar.trouble); val f = app.radar.frames!!; assertTrue("${f.list.size}", f.list.size >= 6); assertTrue(System.currentTimeMillis() - f.list.last().time < 40 * 60_000)
+        launch(); tap("Radar"); obj("Rain map").pinchClose(0.7f); repeat(60) { if (app.radar.arrived < 4) Thread.sleep(250) }; Thread.sleep(3000); shot("88-real"); assertNull(app.radar.trouble)
+        val atSea = Place("g9", "Atlantic", "", 30.0, -45.0); var a: Boolean? = null; var b: Boolean? = null
+        repeat(60) { if (a == null || b == null) { main { a = app.radar.covers(lisbon); b = app.radar.covers(atSea) }; Thread.sleep(250) } }; assertEquals(true, a); assertEquals(false, b)
+        android.util.Log.e("NFD", "Radar ${f.list.size} Bilder, letztes vor ${(System.currentTimeMillis() - f.list.last().time) / 60_000} min")
+        // Ohne Internet bleibt das letzte Bild, ganz ohne Bilder steht da, warum
+        app.radar.fetch = { throw java.io.IOException("offline") }; main { app.radar.refresh(true) }; assertNotNull(app.radar.frames); assertEquals("No internet connection", app.radar.trouble)
+        store.clock = { System.currentTimeMillis() + 2 * 3_600_000 }; main { app.radar.refresh(true) }; obj("Try again"); shot("89-offline")
+    }
+
     @Test fun places() {
         launch(); tap("Places"); obj("Start place"); obj("Tokyo"); shot("20-places")
         tap("Porto"); obj("0.6 mm, 20 to 21"); obj("Porto"); shot("21-porto")

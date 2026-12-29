@@ -9,7 +9,7 @@ data class Data(val settings: Settings = Settings(), val places: List<Place> = e
     fun place(id: String) = places.firstOrNull { it.id == id } ?: places.firstOrNull()
 }
 const val MAX_PLACES = 20
-val TABS = listOf("today", "days", "places")
+val TABS = listOf("today", "days", "radar", "places")
 val WINDS = listOf("km/h", "m/s", "mph")
 val GUSTS = listOf(50, 60, 70, 80, 90)
 

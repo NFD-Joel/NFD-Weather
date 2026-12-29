@@ -101,7 +101,8 @@ fun SettingsScreen(model: WeatherModel) {
             item {
                 Card {
                     Line(null, "Weather data by Open-Meteo.com", "Free, without an account. Licence CC BY 4.0", onClick = { runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://open-meteo.com/"))) } })
-                    Line(null, "NFD Weather ${BuildConfig.VERSION_NAME}", "No Google services. Only the places you look at go to Open-Meteo, nothing else leaves the phone.")
+                    Line(null, "Radar by RainViewer", "Map: Natural Earth, built into the app", onClick = { runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://www.rainviewer.com/"))) } })
+                    Line(null, "NFD Weather ${BuildConfig.VERSION_NAME}", "No Google services. Only the places you look at go to Open-Meteo, and the map area to RainViewer when you open the radar. Nothing else leaves the phone.")
                 }
             }
         }
