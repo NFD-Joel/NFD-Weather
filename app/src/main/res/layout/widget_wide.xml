@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@android:id/background" android:layout_width="match_parent" android:layout_height="match_parent" android:background="@drawable/widget_background"
+    android:clipToOutline="true" android:orientation="vertical" android:paddingHorizontal="12dp" android:paddingVertical="12dp">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical" android:orientation="horizontal" android:paddingHorizontal="6dp">
+        <TextView android:id="@+id/temp" android:layout_width="wrap_content" android:layout_height="wrap_content" android:ellipsize="end" android:includeFontPadding="false" android:maxLines="1"
+        android:textColor="@color/widget_text" android:textSize="42sp" android:textStyle="bold" />
+        <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_marginStart="14dp" android:layout_weight="1" android:orientation="vertical">
+            <TextView android:id="@+id/place" android:layout_width="match_parent" android:layout_height="wrap_content" android:ellipsize="end" android:includeFontPadding="false" android:maxLines="1"
+        android:textColor="@color/widget_text" android:textSize="17sp" android:textStyle="bold" />
+            <TextView android:id="@+id/line" android:layout_width="match_parent" android:layout_height="wrap_content" android:ellipsize="end" android:includeFontPadding="false" android:maxLines="1"
+        android:textColor="@color/widget_muted" android:textSize="14sp" android:layout_marginTop="2dp" />
+        </LinearLayout>
+        <ImageView android:id="@+id/icon" android:layout_width="42dp" android:layout_height="42dp" android:src="@drawable/partly" android:tint="@color/widget_muted" android:layout_marginStart="8dp" />
+    </LinearLayout>
+    <LinearLayout android:id="@+id/hours" android:layout_width="match_parent" android:layout_height="0dp" android:layout_marginTop="10dp" android:layout_weight="1" android:background="@drawable/widget_card" android:baselineAligned="false" android:gravity="center_vertical" android:orientation="horizontal" android:paddingHorizontal="4dp" />
+</LinearLayout>

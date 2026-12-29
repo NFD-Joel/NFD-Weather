@@ -1,25 +1,25 @@
-# App-Vorlage
+# NFD Weather
 
-Grundgerüst der NFD-Apps: läuft auf GrapheneOS, wird von GitHub gebaut und über Obtainium aktualisiert.
-Kotlin und Jetpack Compose, ab Android 11, keine Google-Dienste.
+Wetter für Android, auch ohne Google (GrapheneOS). **Stand:** 0.1, frühe Version.
 
-**Wie eine NFD-App aussieht und funktioniert, steht in [NFD-APPS.md](NFD-APPS.md).**
+- Jetzt, die nächsten 24 Stunden und 10 Tage, jeder Tag auch Stunde für Stunde
+- Wann es wie viel regnet, Wind und Böen, UV und gefühlte Temperatur
+- Meldung vor Gewittern, Sturmböen und Regen, nachts still, außer es kommt bald ein Gewitter
+- Mehrere Orte, auf Wunsch auch der ungefähre Standort
+- Zwei Widgets und eine Kachel für die Schnelleinstellungen
+- Ohne Internet bleibt der letzte Stand sichtbar
+- Sicherung in einen Ordner, als lesbare Datei
 
-## Neue App anlegen
+Die Warnungen rechnet die App aus der Vorhersage. Sie ersetzen keine amtlichen Warnungen.
 
-1. Oben auf **Use this template > Create a new repository**, Sichtbarkeit **Public**.
-2. Unter **Settings > Secrets and variables > Actions** das Secret `KEYSTORE_PASSWORD` anlegen: zufällig, mindestens
-   32 Zeichen. Auch im Passwort-Manager speichern, ohne es gibt es später keine Updates mehr.
-3. In `app.properties` Name und ID eintragen und auf `main` pushen.
-4. Unter **Actions > Signaturschlüssel erzeugen** auf **Run workflow**. Danach baut GitHub das erste Release.
+Kein Konto, keine Google-Dienste. An [Open-Meteo](https://open-meteo.com/) gehen nur die Orte, die man ansieht, auf etwa einen Kilometer gerundet. Den Standort liest die App nur, während sie offen ist.
 
-Jeder Push auf `main` ergibt ein neues Release. `dev` wird gebaut und im Emulator getestet.
-Diese README danach durch eine eigene ersetzen und `NFD-APPS.md` in der neuen App löschen, sie wird nur hier gepflegt.
+## Installieren
 
-## Installieren (Text für die README der App)
+In [Obtainium](https://github.com/ImranR98/Obtainium) die Adresse dieses Repos eintragen: `https://github.com/NFD-Joel/NFD-Weather`
 
-In [Obtainium](https://github.com/ImranR98/Obtainium) "Add App" wählen und die Adresse des Repos eintragen:
+## Für Entwickler
 
-```
-https://github.com/NFD-Joel/MeineApp
-```
+Aufbau und Gestaltung stehen im [Profil der NFD-Apps](https://github.com/NFD-Joel/app-template/blob/main/NFD-APPS.md). Entwickelt wird auf `dev`, jeder Push auf `main` ist ein Release.
+
+Wetterdaten: [Open-Meteo.com](https://open-meteo.com/), Lizenz [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).

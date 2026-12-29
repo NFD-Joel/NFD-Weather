@@ -1,0 +1,7 @@
+<resources>
+    <color name="widget_background">#F0F0F1</color>
+    <color name="widget_card">#FFFFFF</color>
+    <color name="widget_text">#202124</color>
+    <color name="widget_muted">#5C5E63</color>
+    <color name="widget_rain">#3D679F</color>
+</resources>
