@@ -54,12 +54,12 @@ class WeatherModel(application: Application) : AndroidViewModel(application) {
     fun wake() { beat(); checkMuted(); load(false); if (store.data.places.any { it.here }) locate(false) }
     fun checkMuted() { muted = store.settings.warns && Background.mute(app) }
 
-    fun load(force: Boolean) = viewModelScope.launch {
+    fun load(force: Boolean) { viewModelScope.launch {
         val e = store.update(force)
         beat()
         if (e != null) message = Message(forecast?.let { "$e. Showing the forecast from ${clock(app, store.now(it.zone).minusSeconds(store.age(it) / 1000).toLocalTime())}." } ?: e, "Try again") { load(true) }
         else if (force) message = Message("Up to date")
-    }
+    } }
 
     // Orte
 
