@@ -58,6 +58,9 @@ android {
         compose = true
         buildConfig = true
     }
+    // Erfundene Vorhersagen, die beide Arten von Tests benutzen
+    sourceSets["test"].java.srcDir("src/shared/java")
+    sourceSets["androidTest"].java.srcDir("src/shared/java")
     lint { checkReleaseBuilds = false }
 }
 
