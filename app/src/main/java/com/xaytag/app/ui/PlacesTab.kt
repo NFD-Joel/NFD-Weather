@@ -55,7 +55,7 @@ fun PlacesTab(model: WeatherModel) {
                             Text(sub.joinToString(), color = colors.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
                         }
                         if (h != null) {
-                            Icon(painterResource(skyIcon(h.code, h.light)), skyText(h.code, h.light), Modifier.size(30.dp), tint = colors.onSurfaceVariant)
+                            SkyIcon(h.code, h.light, store.settings.accents, Modifier.size(30.dp), skyText(h.code, h.light))
                             Text(degrees(h.temp, store.settings.fahrenheit), Modifier.padding(start = 12.dp), fontSize = 25.sp, fontWeight = FontWeight.Bold)
                         }
                     }

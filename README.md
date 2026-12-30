@@ -1,6 +1,6 @@
 # NFD Weather
 
-Wetter für Android, auch ohne Google (GrapheneOS). **Stand:** 0.2, frühe Version.
+Wetter für Android, auch ohne Google (GrapheneOS). **Stand:** 0.3, frühe Version.
 
 - Jetzt, die nächsten 24 Stunden und 10 Tage, jeder Tag auch Stunde für Stunde
 - Wann es wie viel regnet, Wind und Böen, UV und gefühlte Temperatur

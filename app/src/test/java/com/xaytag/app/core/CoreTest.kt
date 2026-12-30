@@ -125,7 +125,7 @@ class CoreTest {
     @Test fun placesAndBackup() {
         val a = Place("g1", "Lisbon", "Portugal", 38.72, -9.13); val b = Place("g2", "Porto", "Portugal", 41.15, -8.61); val h = Place(HERE, "My location", "", 38.79, -9.20)
         assertEquals(274.0, distance(a, b), 4.0); assertEquals("Near Lisbon", whereabouts(h, listOf(a, b, h))); assertEquals("38.8° N, 9.2° W", whereabouts(h, listOf(b, h)))
-        val d = Data(Settings("days", true, "mph", true, 80, true, false, 21, 7, "g2"), listOf(a, h, b)); assertEquals(d, readData(Json.read(Json.write(d.map()))))
+        val d = Data(Settings("days", true, "mph", true, 80, true, false, 21, 7, "g2", false), listOf(a, h, b)); assertEquals(d, readData(Json.read(Json.write(d.map()))))
         assertEquals(Data(), readData(Json.read("""{"settings":{"wind":"knots","gusts":7,"quietFrom":99},"places":[{"id":"../x","latitude":1,"longitude":1},{"id":"g1"},7]}""")))
         assertEquals(listOf(a, b), Data(places = listOf(a)).merge(d.copy(places = listOf(a.copy(id = "g9"), h, b))).places); assertEquals(a, d.place("nix"))
     }

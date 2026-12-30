@@ -71,7 +71,7 @@ fun TodayTab(model: WeatherModel) {
                         Text("${skyText(h.code, h.light)}, feels like ${degrees(h.feels, s.fahrenheit)}", color = quietText(), style = MaterialTheme.typography.bodyMedium)
                         if (today != null) Text("High ${degrees(today.high, s.fahrenheit)}, low ${degrees(today.low, s.fahrenheit)}", color = quietText(), style = MaterialTheme.typography.bodyMedium)
                     }
-                    Icon(painterResource(skyIcon(h.code, h.light)), null, Modifier.size(104.dp), tint = quietText())
+                    SkyIcon(h.code, h.light, s.accents, Modifier.size(104.dp))
                 }
                 storm(f, now, s.gusts)?.let { WarnCard(it, now, s, context) { model.open(Screen.OneDay(it.from.toLocalDate())) } }
                 Ask(model)
@@ -149,7 +149,7 @@ private fun Hours(hours: List<Hour>, s: Settings, c: Context) = Card {
                 Modifier.width(52.dp).semantics(true) { contentDescription = "$name, ${degrees(h.temp, s.fahrenheit)}, ${skyText(h.code, h.light)}" }, horizontalAlignment = Alignment.CenterHorizontally,
             ) {
                 Text(name, color = quietText(), style = MaterialTheme.typography.labelMedium, maxLines = 1)
-                Icon(painterResource(skyIcon(h.code, h.light)), null, Modifier.padding(vertical = 7.dp).size(27.dp), tint = quietText())
+                SkyIcon(h.code, h.light, s.accents, Modifier.padding(vertical = 7.dp).size(27.dp))
                 Text(degrees(h.temp, s.fahrenheit), style = MaterialTheme.typography.titleMedium)
                 if (hours.any { (it.chance ?: 0) >= 10 }) Text(h.chance?.takeIf { it >= 10 }?.let { "$it%" }.orEmpty(), Modifier.padding(top = 3.dp), color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.SemiBold)
             }

@@ -2,7 +2,7 @@ package com.xaytag.app.core
 
 data class Settings(
     val start: String = "today", val fahrenheit: Boolean = false, val wind: String = "km/h",
-    val storms: Boolean = false, val gusts: Int = 60, val rains: Boolean = false, val quiet: Boolean = true, val quietFrom: Int = 22, val quietTo: Int = 6, /** Leer heißt der erste Ort. */ val warnFor: String = "",
+    val storms: Boolean = false, val gusts: Int = 60, val rains: Boolean = false, val quiet: Boolean = true, val quietFrom: Int = 22, val quietTo: Int = 6, /** Leer heißt der erste Ort. */ val warnFor: String = "", /** Wettersymbole in Farbe. */ val accents: Boolean = true,
 ) { val warns get() = storms || rains }
 /** Der erste Ort ist der, mit dem App und Widget beginnen. */
 data class Data(val settings: Settings = Settings(), val places: List<Place> = emptyList()) {
@@ -15,7 +15,7 @@ val GUSTS = listOf(50, 60, 70, 80, 90)
 
 fun Data.map() = linkedMapOf<String, Any?>(
     "app" to "NFD Weather", "format" to 1,
-    "settings" to settings.run { linkedMapOf("start" to start, "fahrenheit" to fahrenheit, "wind" to wind, "storms" to storms, "gusts" to gusts, "rains" to rains, "quiet" to quiet, "quietFrom" to quietFrom, "quietTo" to quietTo, "warnFor" to warnFor) },
+    "settings" to settings.run { linkedMapOf("start" to start, "fahrenheit" to fahrenheit, "wind" to wind, "storms" to storms, "gusts" to gusts, "rains" to rains, "quiet" to quiet, "quietFrom" to quietFrom, "quietTo" to quietTo, "warnFor" to warnFor, "accents" to accents) },
     "places" to places.map { linkedMapOf("id" to it.id, "name" to it.name, "region" to it.region, "latitude" to it.lat, "longitude" to it.lon) },
 )
 
@@ -33,7 +33,7 @@ fun readData(any: Any?): Data {
     return Data(
         Settings(
             s.text("start").takeIf { it in TABS } ?: d.start, s.flag("fahrenheit", d.fahrenheit), s.text("wind").takeIf { it in WINDS } ?: d.wind, s.flag("storms", d.storms), s.num("gusts")?.toInt()?.takeIf { it in GUSTS } ?: d.gusts,
-            s.flag("rains", d.rains), s.flag("quiet", d.quiet), hour("quietFrom", d.quietFrom), hour("quietTo", d.quietTo), s.text("warnFor"),
+            s.flag("rains", d.rains), s.flag("quiet", d.quiet), hour("quietFrom", d.quietFrom), hour("quietTo", d.quietTo), s.text("warnFor"), s.flag("accents", d.accents),
         ),
         (p.m["places"] as? List<*>).orEmpty().map(::Part).mapNotNull { x ->
             val lat = x.num("latitude")?.takeIf { it in -90.0..90.0 }; val lon = x.num("longitude")?.takeIf { it in -180.0..180.0 }
