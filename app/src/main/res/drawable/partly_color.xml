@@ -1,0 +1,6 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp" android:height="24dp"
+    android:viewportWidth="24" android:viewportHeight="24">
+    <path android:strokeColor="@color/sky_cloud" android:strokeWidth="1.9" android:strokeLineCap="round" android:strokeLineJoin="round" android:pathData="M8.7,20a3.6,3.6 0 0 1 -0.3,-7.2a4.9,4.9 0 0 1 9.4,-0.8a4,4 0 0 1 -0.2,8z" />
+    <path android:strokeColor="@color/sky_sun" android:strokeWidth="1.9" android:strokeLineCap="round" android:strokeLineJoin="round" android:pathData="M5.2,11a4,4 0 0 1 5.8,-4.5M8.5,2.2v1.2M2.8,4.7l0.9,0.8M1.4,10.2h1.2M13.8,4.7l-0.7,0.7" />
+</vector>

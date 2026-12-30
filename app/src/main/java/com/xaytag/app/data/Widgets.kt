@@ -19,6 +19,7 @@ import com.xaytag.app.R
 import com.xaytag.app.core.*
 import com.xaytag.app.ui.clock
 import com.xaytag.app.ui.hourName
+import com.xaytag.app.ui.skyColor
 import com.xaytag.app.ui.skyIcon
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -70,6 +71,13 @@ object Widgets {
         return if (sizes.isEmpty()) make(tall) else RemoteViews(sizes.associateWith(make))
     }
 
+    private fun RemoteViews.sky(app: App, h: Hour, color: Boolean) {
+        setImageViewResource(R.id.icon, if (color) skyColor(h.code, h.light) else skyIcon(h.code, h.light))
+        // Durchsichtig heißt: Farben des Bildes lassen. Muss dastehen, sonst bleibt nach dem Umschalten das Grau.
+        if (color) setInt(R.id.icon, "setColorFilter", 0)
+        else if (Build.VERSION.SDK_INT >= 31) setColor(R.id.icon, "setColorFilter", R.color.widget_muted) else setInt(R.id.icon, "setColorFilter", app.getColor(R.color.widget_muted))
+    }
+
     fun view(app: App, size: SizeF): RemoteViews {
         val store = app.store; val s = store.settings
         val place = store.data.places.firstOrNull(); val f = place?.let { store.forecasts[it.id] }
@@ -83,7 +91,7 @@ object Widgets {
         val wide = size.width >= 230 && size.height >= 162
         val v = RemoteViews(app.packageName, if (wide) R.layout.widget_wide else R.layout.widget_small)
         v.setTextViewText(R.id.temp, degrees(h.temp, s.fahrenheit))
-        v.setImageViewResource(R.id.icon, skyIcon(h.code, h.light)); v.setContentDescription(R.id.icon, skyText(h.code, h.light))
+        v.sky(app, h, s.accents); v.setContentDescription(R.id.icon, skyText(h.code, h.light))
         val range = today?.let { "${degrees(it.high, s.fahrenheit)} / ${degrees(it.low, s.fahrenheit)}" }.orEmpty()
         val event = storm(f, now, s.gusts) ?: rain(f, now, 12)
         val old = store.age(f) > 3 * 3_600_000L
@@ -94,7 +102,7 @@ object Widgets {
             val n = ((size.width - 24) / 58).toInt().coerceIn(3, 7)
             f.next(now, n + 1).drop(1).forEach { x ->
                 val c = RemoteViews(app.packageName, R.layout.widget_hour)
-                c.setTextViewText(R.id.time, hourName(app, x.at.toLocalTime())); c.setImageViewResource(R.id.icon, skyIcon(x.code, x.light)); c.setTextViewText(R.id.temp, degrees(x.temp, s.fahrenheit))
+                c.setTextViewText(R.id.time, hourName(app, x.at.toLocalTime())); c.sky(app, x, s.accents); c.setTextViewText(R.id.temp, degrees(x.temp, s.fahrenheit))
                 c.setTextViewText(R.id.chance, x.chance?.takeIf { it >= 10 }?.let { "$it%" } ?: "")
                 if (size.height < 185) c.setViewVisibility(R.id.chance, View.GONE)
                 // Viel Platz wird genutzt

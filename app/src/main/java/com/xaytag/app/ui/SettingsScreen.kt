@@ -46,6 +46,7 @@ fun SettingsScreen(model: WeatherModel) {
             item {
                 Card {
                     Line(R.drawable.clear, "Start view", Tab.entries.firstOrNull { it.id == s.start }?.label, onClick = { pick = Pref.START })
+                    Toggle(null, "Color accents", "Yellow sun, blue rain. Turn off to keep the icons grey.", s.accents) { on -> store.set { it.copy(accents = on) } }
                     val icon = rememberAppIcon("com.xaytag.app.MainActivity", "com.xaytag.app.Icon")
                     var now by remember { mutableStateOf(icon.current) }
                     IconPicker("App icon", R.drawable.ic_fg, icon, now) { now = it }

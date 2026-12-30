@@ -1,0 +1,9 @@
+<!-- Farben der Wettersymbole -->
+<resources>
+    <color name="sky_cloud">#6B6E74</color>
+    <color name="sky_sun">#E3A008</color>
+    <color name="sky_rain">#3F83D1</color>
+    <color name="sky_bolt">#E07B1A</color>
+    <color name="sky_moon">#7A80B5</color>
+    <color name="sky_snow">#6DB3DC</color>
+</resources>

@@ -11,7 +11,7 @@
             <TextView android:id="@+id/line" android:layout_width="match_parent" android:layout_height="wrap_content" android:ellipsize="end" android:includeFontPadding="false" android:maxLines="1"
         android:textColor="@color/widget_muted" android:textSize="14sp" android:layout_marginTop="2dp" />
         </LinearLayout>
-        <ImageView android:id="@+id/icon" android:layout_width="42dp" android:layout_height="42dp" android:src="@drawable/partly" android:tint="@color/widget_muted" android:layout_marginStart="8dp" />
+        <ImageView android:id="@+id/icon" android:layout_width="42dp" android:layout_height="42dp" android:src="@drawable/partly_color" android:layout_marginStart="8dp" />
     </LinearLayout>
     <LinearLayout android:id="@+id/hours" android:layout_width="match_parent" android:layout_height="0dp" android:layout_marginTop="10dp" android:layout_weight="1" android:background="@drawable/widget_card" android:baselineAligned="false" android:gravity="center_vertical" android:orientation="horizontal" android:paddingHorizontal="4dp" />
 </LinearLayout>

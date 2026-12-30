@@ -54,7 +54,7 @@ fun DaysTab(model: WeatherModel) {
                             .semantics(true) { contentDescription = "${longDay(d.date)}, ${sky(d.code).label}, ${degrees(d.low, s.fahrenheit)} to ${degrees(d.high, s.fahrenheit)}" }, verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Text(shortDay(d.date, today), Modifier.width(56.dp), style = MaterialTheme.typography.titleMedium, maxLines = 1)
-                        Icon(painterResource(skyIcon(d.code, true)), null, Modifier.size(27.dp))
+                        SkyIcon(d.code, true, s.accents, Modifier.size(27.dp))
                         Text(d.chance?.takeIf { it >= 10 }?.let { "$it%" }.orEmpty(), Modifier.width(54.dp).padding(start = 10.dp), color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.SemiBold, maxLines = 1)
                         Text(degrees(d.low, s.fahrenheit), Modifier.width(40.dp), color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.titleMedium.merge(DIGITS).copy(fontWeight = FontWeight.Normal), textAlign = TextAlign.End)
                         Range(((d.low - low) / span).toFloat(), ((d.high - low) / span).toFloat(), Modifier.weight(1f).padding(horizontal = 10.dp))
@@ -101,7 +101,7 @@ fun DayScreen(model: WeatherModel, date: LocalDate) {
                         Modifier.fillMaxWidth().heightIn(min = 48.dp).padding(16.dp, 6.dp).semantics(true) { contentDescription = "${clock(context, h.at.toLocalTime())}, ${degrees(h.temp, s.fahrenheit)}, ${skyText(h.code, h.light)}, ${mm(h.rain)}" }, verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Text(hourName(context, h.at.toLocalTime()).let { if (' ' in it) it else clock(context, h.at.toLocalTime()) }, Modifier.width(56.dp), style = MaterialTheme.typography.bodyMedium.merge(DIGITS), maxLines = 1)
-                        Icon(painterResource(skyIcon(h.code, h.light)), null, Modifier.size(25.dp))
+                        SkyIcon(h.code, h.light, s.accents, Modifier.size(25.dp))
                         Text(degrees(h.temp, s.fahrenheit), Modifier.width(52.dp).padding(start = 12.dp), style = MaterialTheme.typography.titleMedium.merge(DIGITS), maxLines = 1)
                         Row(Modifier.weight(1f).padding(horizontal = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                             if (h.rain >= 0.1) {

@@ -2,6 +2,12 @@ package com.xaytag.app.ui
 
 import android.content.Context
 import android.text.format.DateFormat
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.painterResource
 import com.xaytag.app.R
 import com.xaytag.app.core.Sky
 import com.xaytag.app.core.sky
@@ -36,3 +42,14 @@ fun skyIcon(code: Int, light: Boolean): Int = when (sky(code)) {
     Sky.PARTLY -> if (light) R.drawable.partly else R.drawable.partly_night
     Sky.CLOUDY -> R.drawable.cloud; Sky.FOG -> R.drawable.fog; Sky.DRIZZLE -> R.drawable.drizzle; Sky.RAIN -> R.drawable.rain; Sky.SNOW -> R.drawable.snow; Sky.STORM -> R.drawable.storm
 }
+/** Dieselben in Farbe: Sonne gelb, Regen blau. */
+fun skyColor(code: Int, light: Boolean): Int = when (sky(code)) {
+    Sky.CLEAR -> if (light) R.drawable.clear_color else R.drawable.night_color
+    Sky.PARTLY -> if (light) R.drawable.partly_color else R.drawable.partly_night_color
+    Sky.CLOUDY -> R.drawable.cloud_color; Sky.FOG -> R.drawable.fog_color; Sky.DRIZZLE -> R.drawable.drizzle_color; Sky.RAIN -> R.drawable.rain_color; Sky.SNOW -> R.drawable.snow_color; Sky.STORM -> R.drawable.storm_color
+}
+
+/** Wettersymbol, in Farbe oder schlicht. */
+@Composable
+fun SkyIcon(code: Int, light: Boolean, color: Boolean, modifier: Modifier, name: String? = null) =
+    if (color) Icon(painterResource(skyColor(code, light)), name, modifier, tint = Color.Unspecified) else Icon(painterResource(skyIcon(code, light)), name, modifier, tint = MaterialTheme.colorScheme.onSurfaceVariant)

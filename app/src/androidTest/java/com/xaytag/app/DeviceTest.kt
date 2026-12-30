@@ -200,6 +200,17 @@ class DeviceTest {
         assertEquals("Europe/Lisbon", store.forecasts[lisbon.id]!!.zone.id); assertNotSame(before, store.forecasts[lisbon.id])
     }
 
+    @Test fun plainIcons() {
+        launch(); tap("Settings", "Color accents"); assertFalse(store.settings.accents); device.pressBack(); obj("Updated 15:20"); shot("53-plain")
+    }
+
+    /** Alle Wettersymbole nebeneinander. */
+    @Test fun allIcons() {
+        val codes = listOf(0, 1, 3, 45, 51, 63, 73, 95); val t = store.now(home).withMinute(0)
+        val json = Sample.json(store.now(home), codes.mapIndexed { i, c -> Wet(0, 15 + i, 1.0, c) })
+        main { store.keep(lisbon, json, store.clock()) }; assertEquals(15, t.hour); launch(); shot("54-icons"); device.findObject(By.scrollable(true).pkg(context.packageName)); device.swipe(900, 1150, 200, 1150, 40); shot("55-icons-more")
+    }
+
     @Test fun settings() {
         launch(); tap("Settings"); shot("50-settings"); tap("Temperature", "Fahrenheit"); assertTrue(store.settings.fahrenheit); tap("Wind", "m/s"); obj("m/s"); device.pressBack(); obj("Gusts up to 22 m/s, 9.2 mm of rain"); shot("51-fahrenheit")
         tap("Settings"); reach("Choose backup folder"); shot("52-settings-end")
